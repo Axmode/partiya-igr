@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EBDC">
+<title>ПАРТИЯ — мини-игры для компании до 8 человек</title>
+<meta name="description" content="Шесть мини-игр для компании до 8 человек: шпион, объясни за 60 секунд, правда или действие, кто из нас, или-или, три за пять. Один телефон — все играют.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ПАРТИЯ — мини-игры для компании до 8 человек">
+<meta property="og:description" content="Один телефон, шесть игр, компания до 8 человек. Без скачиваний и регистрации.">
+<meta property="og:locale" content="ru_RU">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet"></noscript>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFC93C'/%3E%3Cpath d='M14 44V20h14c7 0 11 3.5 11 9.5S35 39 28 39h-5v5h-9zm9-12h4c2.5 0 4-1 4-2.8 0-1.7-1.5-2.7-4-2.7h-4v5.5z' fill='%2316130F'/%3E%3Ccircle cx='49' cy='41' r='8' fill='%23FF4A1C'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#F4EBDC;
+  --paper-2:#FFFAEE;
+  --ink:#16130F;
+  --muted:#4A4137;
+  --red:#FF4A1C;
+  --blue:#2C3CFF;
+  --yellow:#FFC93C;
+  --green:#14A97E;
+  --pink:#FF8FB0;
+  --font-d:'Unbounded','Impact','Haettenschweiler','Arial Narrow Bold','DejaVu Sans',sans-serif;
+  --font-b:'Onest','DejaVu Sans','Liberation Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font-b);font-size:18px;line-height:1.45;
+  overflow-x:hidden;position:relative;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(22,19,15,.15) 1.1px, transparent 1.3px);
+  background-size:18px 18px;
+}
+.grain{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none;opacity:.32;mix-blend-mode:multiply}
+button{font:inherit;color:inherit}
+a{color:inherit}
+::selection{background:var(--yellow);color:var(--ink)}
+
+.wrap{width:min(1180px,100% - 44px);margin-inline:auto;position:relative;z-index:2}
+.page{position:relative;z-index:2;overflow-x:clip}
+
+/* ── тикер ───────────────────────────────────────────── */
+.ticker{
+  position:relative;z-index:4;background:var(--ink);color:var(--paper);
+  padding:11px 0;margin-top:2px;transform:rotate(-1.1deg);
+  overflow:hidden;white-space:nowrap;
+}
+.ticker__track{display:flex;width:max-content;animation:marquee 34s linear infinite}
+.ticker__group{display:flex;gap:30px;padding-right:30px;font-family:var(--font-d);font-weight:700;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase}
+.ticker__group b{color:var(--yellow);font-weight:700}
+.ticker__group i{font-style:normal;color:var(--red)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ── шапка / герой ───────────────────────────────────── */
+.hero{display:grid;grid-template-columns:1.4fr .6fr;gap:10px;align-items:center;padding:30px 0 6px}
+.hero__copy{min-width:0}
+.hero__kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-d);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 14px}
+.hero__kicker::before{content:"";width:34px;height:3px;background:var(--ink);border-radius:2px}
+.hero__title{
+  margin:0;font-family:var(--font-d);font-weight:900;
+  font-size:clamp(64px,13vw,164px);line-height:.8;letter-spacing:-.065em;
+  text-transform:uppercase;text-shadow:7px 7px 0 var(--red);
+  position:relative;z-index:1;
+}
+.hero__lead{font-size:clamp(19px,2.2vw,26px);line-height:1.28;margin:24px 0 0;max-width:26ch;font-weight:500}
+.mark{display:inline-block;background:var(--yellow);border:2.5px solid var(--ink);border-radius:10px;padding:1px 10px 3px;transform:rotate(-2.2deg);box-shadow:3px 3px 0 var(--ink);font-weight:700}
+.hero__text{font-size:16.5px;color:var(--muted);max-width:44ch;margin:16px 0 0}
+.hero__cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+
+.hero__art{position:relative;min-height:340px;display:flex;align-items:center;justify-content:center}
+.sun{width:min(340px,88%);height:auto;aspect-ratio:1/1;flex:none;animation:spin 70s linear infinite;filter:drop-shadow(7px 7px 0 rgba(22,19,15,.95))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sticker{
+  position:absolute;z-index:2;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+  font-family:var(--font-d);font-weight:700;text-transform:uppercase;line-height:1.05;
+}
+.sticker--count{
+  top:6%;right:6%;width:146px;height:146px;border-radius:50%;
+  background:var(--yellow);display:grid;place-content:center;text-align:center;
+  transform:rotate(9deg);font-size:15px;letter-spacing:-.01em;
+}
+.sticker--count span{display:block;font-size:9.5px;letter-spacing:.1em;margin-top:6px;font-weight:500}
+.sticker--phone{
+  bottom:8%;left:-2%;background:var(--blue);color:#fff;padding:12px 16px;border-radius:12px;
+  transform:rotate(-6deg);font-size:12.5px;letter-spacing:.04em;
+}
+
+/* ── статистика ──────────────────────────────────────── */
+.stats{display:flex;gap:10px 30px;flex-wrap:wrap;align-items:center;margin:30px 0 0;padding:14px 0 0;border-top:2px dashed rgba(22,19,15,.35);font-family:var(--font-d);font-weight:700;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.stats span{display:inline-flex;align-items:center;gap:9px}
+.stats em{font-style:normal;font-size:19px;line-height:1}
+
+/* ── состав ──────────────────────────────────────────── */
+.roster{
+  margin:34px 0 0;background:var(--paper-2);border:3px solid var(--ink);border-radius:22px;
+  box-shadow:8px 8px 0 var(--ink);padding:20px clamp(16px,2.6vw,26px) 18px;
+}
+.roster__head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
+.roster__title{font-family:var(--font-d);font-weight:900;font-size:19px;letter-spacing:-.02em;text-transform:uppercase;margin:0}
+.roster__count{font-family:var(--font-d);font-weight:700;font-size:11px;letter-spacing:.1em;background:var(--ink);color:var(--paper);border-radius:99px;padding:4px 9px}
+.roster__hint{font-size:14px;color:var(--muted);margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:2px;background:var(--c,var(--yellow));
+  border:2.5px solid var(--ink);border-radius:999px;padding:3px 5px 3px 15px;
+  box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s;
+}
+.chip:focus-within{transform:translateY(-2px);box-shadow:4px 5px 0 var(--ink)}
+.chip input{
+  border:0;background:transparent;font-family:var(--font-b);font-weight:700;font-size:16.5px;
+  color:inherit;padding:5px 0 6px;outline:none;min-width:3ch;width:6ch;text-align:left;
+}
+.chip input::placeholder{color:rgba(22,19,15,.5)}
+.chip__x{
+  width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--ink);background:var(--paper-2);
+  display:grid;place-items:center;cursor:pointer;font-size:15px;line-height:1;font-weight:700;padding:0;
+}
+.chip__x:hover{background:var(--ink);color:var(--paper)}
+.chip--add{
+  background:transparent;border-style:dashed;box-shadow:none;padding:7px 16px 8px;
+  font-family:var(--font-b);font-weight:600;font-size:15.5px;cursor:pointer;
+}
+.chip--add:hover{background:var(--paper);transform:translateY(-1px)}
+.chip--add:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.roster__foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+.pick{
+  font-family:var(--font-d);font-weight:700;font-size:12.5px;letter-spacing:.02em;
+  display:none;background:var(--yellow);border:2.5px solid var(--ink);border-radius:10px;padding:7px 12px;
+  box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.2deg);
+}
+.pick.is-on{display:inline-block;animation:pop .28s cubic-bezier(.2,1.6,.4,1) both}
+.pick.is-rolling{animation:shake .12s linear infinite}
+@keyframes shake{50%{transform:rotate(1.5deg) translateY(-1px)}}
+
+/* ── кнопки ──────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;text-align:center;
+  font-family:var(--font-d);font-weight:700;font-size:12.5px;line-height:1.15;letter-spacing:.07em;text-transform:uppercase;
+  padding:16px 22px;border:3px solid var(--ink);border-radius:14px;background:var(--yellow);color:var(--ink);
+  box-shadow:5px 5px 0 var(--ink);cursor:pointer;text-decoration:none;
+  transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 8px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:focus-visible,.game:focus-visible,.chip__x:focus-visible,.chip--add:focus-visible,.choice:focus-visible,.iconbtn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn--blue{background:var(--blue);color:#fff}
+.btn--green{background:var(--green);color:#fff}
+.btn--red{background:var(--red);color:#fff}
+.btn--dark{background:var(--ink);color:var(--paper-2)}
+.btn--ghost{background:transparent;box-shadow:none;font-size:11px;padding:11px 14px}
+.btn--ghost:hover{background:var(--paper-2);transform:none;box-shadow:3px 3px 0 var(--ink)}
+.btn--wide{width:100%}
+.btn--xl{font-size:15px;padding:21px 28px}
+.btn:disabled{opacity:.4;pointer-events:none}
+
+/* ── секции ──────────────────────────────────────────── */
+.section{padding-top:64px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:24px}
+.sec-title{font-family:var(--font-d);font-weight:900;font-size:clamp(30px,4.6vw,50px);line-height:.95;letter-spacing:-.045em;text-transform:uppercase;margin:0;text-wrap:balance}
+.sec-note{max-width:33ch;font-size:15.5px;color:var(--muted);margin:0}
+.sec-kicker{font-family:var(--font-d);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+.sec-kicker::before{content:"";width:9px;height:9px;background:var(--red);border-radius:50%;border:1.5px solid var(--ink)}
+
+/* ── сетка игр ───────────────────────────────────────── */
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 24px;padding:6px 2px 10px}
+.game{
+  --tilt:0deg;position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;
+  background:var(--paper-2);border:3px solid var(--ink);border-radius:22px;padding:20px 22px 22px;
+  box-shadow:7px 7px 0 var(--ink);cursor:pointer;min-height:318px;
+  transform:rotate(var(--tilt));transition:transform .18s cubic-bezier(.2,.9,.3,1.25),box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;overflow:hidden;
+}
+.game::before{
+  content:"";position:absolute;left:-40px;bottom:-70px;width:150px;height:150px;border-radius:50%;
+  background:var(--c);opacity:.28;
+}
+.game:nth-child(1){--tilt:-.8deg}
+.game:nth-child(2){--tilt:.7deg}
+.game:nth-child(3){--tilt:.5deg}
+.game:nth-child(4){--tilt:.9deg}
+.game:nth-child(5){--tilt:-.6deg}
+.game:nth-child(6){--tilt:.4deg}
+.game:hover{transform:translate(-4px,-6px) rotate(0);box-shadow:13px 14px 0 var(--ink)}
+.game:active{transform:translate(2px,2px) rotate(0);box-shadow:3px 3px 0 var(--ink)}
+.game__top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.game__num{font-family:var(--font-d);font-weight:700;font-size:12px;letter-spacing:.12em}
+.game__ico{
+  width:62px;height:62px;border-radius:50%;flex:none;background:var(--c);border:2.5px solid var(--ink);
+  display:grid;place-items:center;font-size:31px;line-height:1;box-shadow:3px 3px 0 var(--ink);transform:rotate(7deg);
+}
+.game__name{font-family:var(--font-d);font-weight:900;font-size:clamp(21px,2vw,25px);line-height:1.03;letter-spacing:-.035em;text-transform:uppercase;margin:2px 0 0;max-width:11ch}
+.game__desc{font-size:15.5px;line-height:1.4;color:var(--muted);margin:0}
+.game__meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:7px;padding-top:8px}
+.tag{font-family:var(--font-d);font-weight:700;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);border-radius:99px;padding:5px 9px;background:var(--paper)}
+.game__go{position:absolute;right:18px;bottom:14px;font-family:var(--font-d);font-weight:700;font-size:22px;line-height:1;opacity:.9;transition:transform .2s}
+.game:hover .game__go{transform:translateX(5px)}
+
+/* ── как это работает ────────────────────────────────── */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:3px solid var(--ink);border-radius:24px;background:var(--ink);color:var(--paper);overflow:hidden;box-shadow:8px 8px 0 var(--red)}
+.step{padding:26px clamp(18px,2.6vw,30px);position:relative}
+.step + .step{border-left:2px dashed rgba(244,235,220,.3)}
+.step__n{font-family:var(--font-d);font-weight:900;font-size:38px;line-height:1;color:var(--yellow);letter-spacing:-.05em}
+.step__t{font-family:var(--font-d);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.01em;margin:12px 0 7px}
+.step__d{font-size:15px;line-height:1.42;color:rgba(244,235,220,.8);margin:0}
+
+/* ── подвал ──────────────────────────────────────────── */
+.foot{margin-top:74px;padding:0 0 30px;text-align:center}
+.foot__note{font-size:14.5px;color:var(--muted);max-width:52ch;margin:0 auto 22px}
+.orn{display:flex;align-items:center;justify-content:center;gap:14px}
+.orn span{width:min(160px,24vw);height:2px;background:var(--ink);opacity:.35}
+.orn a{
+  font-family:var(--font-d);font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  text-decoration:none;border:2px solid var(--ink);border-radius:99px;padding:6px 14px;opacity:.75;
+  transition:opacity .15s,background .15s,transform .15s;display:inline-block;
+}
+.orn a:hover{opacity:1;background:var(--yellow);transform:rotate(-2deg)}
+.foot__year{font-family:var(--font-d);font-weight:500;font-size:10px;letter-spacing:.14em;margin-top:16px;opacity:.5}
+
+/* ── сцена ───────────────────────────────────────────── */
+.stage{
+  position:fixed;inset:0;z-index:100;display:none;overflow-y:auto;overscroll-behavior:contain;
+  background-color:var(--paper);
+  background-image:radial-gradient(rgba(22,19,15,.15) 1.1px, transparent 1.3px);background-size:18px 18px;
+}
+.stage.is-open{display:block}
+.stage__in{animation:stageIn .3s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes stageIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.stage__top{
+  position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px clamp(12px,3vw,28px);background:rgba(244,235,220,.93);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:2px solid rgba(22,19,15,.35);
+}
+.stage__label{font-family:var(--font-d);font-weight:700;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.stage__body{
+  width:min(760px,100% - 32px);margin:0 auto;padding:4vh 0 110px;
+  display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 70px);gap:18px;
+}
+.iconbtn{
+  width:44px;height:44px;flex:none;border-radius:50%;border:2.5px solid var(--ink);background:var(--paper-2);
+  display:grid;place-items:center;font-size:20px;line-height:1;cursor:pointer;box-shadow:2px 2px 0 var(--ink);padding:0;
+}
+.iconbtn:hover{background:var(--yellow)}
+
+/* ── карточки внутри сцены ───────────────────────────── */
+.gcard{
+  position:relative;background:var(--paper-2);border:3px solid var(--ink);border-radius:26px;
+  padding:clamp(24px,5vw,46px);box-shadow:10px 10px 0 var(--ink);animation:popIn .32s cubic-bezier(.2,1.2,.4,1) both;
+}
+@keyframes popIn{from{opacity:0;transform:translateY(16px) rotate(-.6deg) scale(.985)}to{opacity:1;transform:none}}
+.gcard--blue{background:var(--blue);color:#fff;box-shadow:10px 10px 0 var(--ink)}
+.gcard--yellow{background:var(--yellow)}
+.gcard--red{background:var(--red);color:#fff}
+.gcard--green{background:var(--green);color:#fff}
+.gcard--pink{background:var(--pink)}
+.gcard--dark{background:var(--ink);color:var(--paper-2);box-shadow:10px 10px 0 var(--red)}
+.gcard--flat{box-shadow:5px 5px 0 var(--ink)}
+.kicker{font-family:var(--font-d);font-weight:700;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;opacity:.72;margin:0 0 14px}
+.bigtitle{font-family:var(--font-d);font-weight:900;font-size:clamp(38px,8.4vw,76px);line-height:.9;letter-spacing:-.05em;text-transform:uppercase;margin:0;text-wrap:balance}
+.h2{font-family:var(--font-d);font-weight:900;font-size:clamp(26px,5vw,40px);line-height:.98;letter-spacing:-.04em;text-transform:uppercase;margin:0}
+.rules{font-size:17px;line-height:1.5;margin:18px 0 26px;max-width:54ch}
+.rules b{font-weight:700}
+.hint{font-size:14px;line-height:1.4;color:var(--muted);margin:14px 0 0}
+.gcard--blue .hint,.gcard--green .hint,.gcard--dark .hint,.gcard--red .hint{color:inherit;opacity:.7}
+.center{text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+.who{
+  font-family:var(--font-d);font-weight:900;font-size:clamp(34px,7.6vw,66px);line-height:.94;letter-spacing:-.045em;
+  text-transform:uppercase;overflow-wrap:anywhere;
+}
+.who--xl{font-size:clamp(42px,9.4vw,84px)}
+.step-label{font-family:var(--font-d);font-weight:700;font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.65;margin:0}
+
+/* секундомер */
+.clock{font-family:var(--font-d);font-weight:900;font-size:clamp(52px,12vw,88px);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.bar{height:14px;border:3px solid var(--ink);border-radius:99px;background:var(--paper);overflow:hidden;margin:18px 0}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);border-radius:99px;transition:width .12s linear}
+.bar--thin{height:10px;margin:12px 0 0}
+.bar--thin i{background:var(--green)}
+
+/* слово */
+.word{
+  font-family:var(--font-d);font-weight:900;font-size:clamp(40px,10.5vw,86px);line-height:.95;letter-spacing:-.045em;
+  text-transform:uppercase;text-align:center;text-wrap:balance;overflow-wrap:anywhere;min-height:1.9em;display:flex;align-items:center;justify-content:center;
+  animation:wordIn .16s ease-out both;
+}
+@keyframes wordIn{from{opacity:.2;transform:translateY(6px) rotate(-.6deg)}to{opacity:1;transform:none}}
+.words-list{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:18px 0 0}
+.words-list span{font-size:14px;font-weight:600;border:2px solid var(--ink);border-radius:99px;padding:4px 10px;background:var(--paper-2)}
+
+/* карточки правда/действие */
+.choice{
+  font-family:var(--font-d);font-weight:900;font-size:clamp(20px,3.4vw,30px);letter-spacing:-.02em;text-transform:uppercase;
+  padding:30px 16px;border:3px solid var(--ink);border-radius:20px;cursor:pointer;line-height:1;
+  box-shadow:6px 6px 0 var(--ink);transition:transform .12s,box-shadow .12s;min-height:120px;
+  display:grid;place-items:center;
+}
+.choice:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.choice:active{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--ink)}
+.choice--truth{background:var(--yellow)}
+.choice--dare{background:var(--red);color:#fff}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.task{
+  font-size:clamp(22px,3.9vw,32px);line-height:1.25;font-weight:600;margin:0;text-align:center;min-height:2.5em;
+  display:flex;align-items:center;justify-content:center;text-wrap:balance;
+}
+
+/* кто из нас / колода */
+.deck{padding:clamp(28px,5.6vw,54px) clamp(20px,4.6vw,44px)}
+.deck__q{font-size:clamp(24px,4.5vw,42px);line-height:1.14;font-weight:700;text-align:center;margin:0;text-wrap:balance}
+.deck__tag{font-family:var(--font-d);font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-align:center;margin:0 0 18px;opacity:.65}
+
+/* или-или */
+.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.opt{
+  border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:24px 18px;
+  font-family:var(--font-d);font-weight:700;font-size:clamp(17px,2.6vw,24px);line-height:1.16;letter-spacing:-.02em;
+  display:grid;place-items:center;text-align:center;min-height:170px;text-wrap:balance;
+}
+.opt--a{background:var(--blue);color:#fff}
+.opt--b{background:var(--pink);color:var(--ink)}
+.vs{display:grid;place-items:center;font-family:var(--font-d);font-weight:900;font-size:14px;letter-spacing:.1em}
+
+/* шпион */
+.peek{
+  border:3px solid var(--ink);border-radius:24px;padding:clamp(26px,5.5vw,50px);text-align:center;
+  box-shadow:8px 8px 0 var(--ink);animation:popIn .3s cubic-bezier(.2,1.2,.4,1) both;
+}
+.peek--place{background:var(--blue);color:#fff}
+.peek--spy{background:var(--ink);color:var(--paper-2);box-shadow:8px 8px 0 var(--red)}
+.peek__role{font-family:var(--font-d);font-weight:900;font-size:clamp(34px,8.4vw,68px);line-height:.95;letter-spacing:-.045em;text-transform:uppercase;margin:0}
+.peek__place{font-family:var(--font-d);font-weight:900;font-size:clamp(34px,8.4vw,72px);line-height:.95;letter-spacing:-.045em;text-transform:uppercase;margin:0;text-wrap:balance}
+.peek__emoji{font-size:clamp(40px,9vw,70px);line-height:1;margin-bottom:14px}
+.peek__note{font-size:15.5px;line-height:1.45;max-width:38ch;margin:18px auto 0;opacity:.85}
+
+/* «три за пять» */
+.count{
+  font-family:var(--font-d);font-weight:900;font-size:clamp(92px,29vw,190px);line-height:.85;letter-spacing:-.06em;
+  text-align:center;transition:color .2s;
+}
+.count.is-low{color:var(--red)}
+.count.is-ok{color:var(--green)}
+
+/* анимации появления */
+.reveal{animation:pop .3s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.92) rotate(-1deg)}to{opacity:1;transform:none}}
+.burst{animation:burst .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes burst{0%{transform:scale(.8)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+/* ── адаптив ─────────────────────────────────────────── */
+@media (max-width:1000px){
+  .games{grid-template-columns:1fr 1fr}
+  .hero{grid-template-columns:1fr auto}
+  .hero__art{min-height:260px;width:230px}
+  .sun{width:min(270px,100%)}
+  .sticker--count{width:112px;height:112px;font-size:11.5px;top:0;right:-14px}
+  .sticker--count span{font-size:8px}
+  .sticker--phone{font-size:10.5px;left:-34px;padding:9px 12px}
+}
+@media (max-width:760px){
+  .wrap{width:calc(100% - 28px)}
+  .hero{grid-template-columns:1fr;padding-top:22px}
+  .hero__art{display:flex;justify-content:flex-start;gap:14px;min-height:0;width:auto;margin-top:22px}
+  .sun{display:none}
+  .sticker{position:static;transform:none}
+  .sticker--count{width:auto;height:auto;border-radius:14px;padding:11px 14px;font-size:12px;display:flex;align-items:center;gap:8px;transform:rotate(-1.5deg)}
+  .sticker--count span{margin:0;font-size:11px;font-family:var(--font-b);font-weight:600;letter-spacing:0;text-transform:none}
+  .sticker--phone{transform:rotate(1.5deg)}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:12px}
+  .games{gap:20px 14px}
+  .steps{grid-template-columns:1fr}
+  .step + .step{border-left:0;border-top:2px dashed rgba(244,235,220,.3)}
+  .stage__body{width:calc(100% - 24px);padding-top:16px;min-height:auto;justify-content:flex-start}
+  .stage__body{padding-bottom:80px}
+  .choice{padding:22px 10px;min-height:96px}
+  .versus{grid-template-columns:1fr;gap:8px}
+  .vs{padding:2px 0}
+  .opt{min-height:120px}
+  .game{min-height:0}
+  .roster__hint{margin-left:0;flex-basis:100%}
+  .foot{margin-top:52px}
+  .section{padding-top:48px}
+}
+@media (max-width:520px){
+  .games{grid-template-columns:1fr}
+  .game{min-height:0}
+  .hero__title{text-shadow:4px 4px 0 var(--red)}
+  .btn{padding:14px 18px}
+  .btn--xl{font-size:13px;padding:18px 20px}
+  .sticker--count{font-size:11px;padding:9px 11px}
+  .sticker--count span{font-size:10px}
+  .sticker--phone{font-size:10px;padding:8px 10px}
+  .chip input{font-size:15.5px}
+  .gcard{padding:22px 18px;border-radius:22px;box-shadow:7px 7px 0 var(--ink)}
+  .gcard--blue{box-shadow:7px 7px 0 var(--ink)}
+  .gcard--dark{box-shadow:7px 7px 0 var(--red)}
+  .row{gap:10px}
+  .ticker__group{font-size:10px;gap:22px;padding-right:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  html{scroll-behavior:auto}
+  .sun{animation:none}
+  .ticker__track{animation:none}
+}
+</style>
+<style>
+.stage[hidden]{display:none}
+.choices[hidden]{display:none}
+.clock.is-low{color:var(--red)}
+.hero__kicker,.hero__title,.hero__lead,.hero__text,.hero__cta{animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) both}
+.hero__title{animation-delay:.04s}
+.hero__lead{animation-delay:.1s}
+.hero__text{animation-delay:.16s}
+.hero__cta{animation-delay:.22s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .hero__kicker,.hero__title,.hero__lead,.hero__text,.hero__cta{animation:none}
+}
+
+.word--m{font-size:clamp(34px,7.2vw,66px)}
+.word--s{font-size:clamp(28px,5.2vw,54px)}
+.btn[hidden]{display:none}
+.stage__body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+@media (max-width:760px){ .stage__body{padding-bottom:calc(80px + env(safe-area-inset-bottom))} }
+.stage__top .btn{white-space:nowrap;flex:none}
+@media (max-width:520px){
+  .stage__top{padding:9px 12px;gap:8px}
+  .stage__top .btn--ghost{padding:9px 11px;font-size:10px}
+  .stage__label{font-size:9.5px;letter-spacing:.1em}
+}
+</style>
+</head>
+<body>
+<svg class="grain" aria-hidden="true" focusable="false"><filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grainF)" opacity=".2"/></svg>
+
+<div class="page">
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <div class="ticker__group">
+        <span>один телефон <i>✦</i></span><span><b>6 игр</b> на вечер</span><span>компания до 8 человек <i>✦</i></span><span>без регистраций и скачиваний</span><span><b>дальше — веселее</b> <i>✦</i></span><span>открыли · передали · играете</span>
+      </div>
+      <div class="ticker__group" aria-hidden="true">
+        <span>один телефон <i>✦</i></span><span><b>6 игр</b> на вечер</span><span>компания до 8 человек <i>✦</i></span><span>без регистраций и скачиваний</span><span><b>дальше — веселее</b> <i>✦</i></span><span>открыли · передали · играете</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="hero__kicker">пятница · друзья · один телефон</p>
+        <h1 class="hero__title">ПАРТИЯ</h1>
+        <p class="hero__lead"><span class="mark">мини-игры</span><br>для компании до 8 человек</p>
+        <p class="hero__text">Никаких скачиваний, аккаунтов и ведущего. Открыли страницу, передали телефон по кругу — и вечер уже пошёл.</p>
+        <div class="hero__cta">
+          <a class="btn btn--xl btn--dark" href="#games">Выбрать игру ↓</a>
+          <button class="btn btn--xl" id="heroPick" type="button">Кто первый? 🎲</button>
+        </div>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <svg class="sun" viewBox="0 0 300 300" fill="none">
+          <g stroke="#16130F" stroke-width="4">
+            <g fill="#FFC93C"><path d="M150 20l15 95-30 0z"/><path d="M150 280l15-95-30 0z"/><path d="M20 150l95-15 0 30z"/><path d="M280 150l-95-15 0 30z"/></g>
+            <g fill="#FF4A1C" transform="rotate(45 150 150)"><path d="M150 32l13 83-26 0z"/><path d="M150 268l13-83-26 0z"/><path d="M32 150l83-13 0 26z"/><path d="M268 150l-83-13 0 26z"/></g>
+            <g fill="#14A97E" transform="rotate(22.5 150 150)"><path d="M150 40l12 75-24 0z"/><path d="M150 260l12-75-24 0z"/><path d="M40 150l75-12 0 24z"/><path d="M260 150l-75-12 0 24z"/></g>
+            <g fill="#2C3CFF" transform="rotate(67.5 150 150)"><path d="M150 46l11 69-22 0z"/><path d="M150 254l11-69-22 0z"/><path d="M46 150l69-11 0 22z"/><path d="M254 150l-69-11 0 22z"/></g>
+          </g>
+          <circle cx="150" cy="150" r="38" fill="#16130F"/>
+          <circle cx="150" cy="150" r="17" fill="#FFC93C"/>
+        </svg>
+        <div class="sticker sticker--count">до 8<br>человек<span>одна компания</span></div>
+        <div class="sticker sticker--phone">1 телефон — и все в деле</div>
+      </div>
+    </section>
+
+    <div class="stats" aria-label="Коротко о сайте">
+      <span><em>✦</em> 6 мини-игр</span>
+      <span><em>👥</em> 2–8 игроков</span>
+      <span><em>⏱</em> от 5 минут</span>
+      <span><em>📵</em> без регистрации</span>
+    </div>
+
+    <section class="roster" aria-labelledby="rosterTitle">
+      <div class="roster__head">
+        <h2 class="roster__title" id="rosterTitle">Кто играет</h2>
+        <span class="roster__count" id="rosterCount">4 / 8</span>
+        <span class="roster__hint">Нажмите на имя, чтобы изменить. Можно играть и без имён.</span>
+      </div>
+      <div class="chips" id="rosterChips"></div>
+      <div class="roster__foot">
+        <button class="btn btn--ghost" id="rosterPick" type="button">🎲 Кто первый?</button>
+        <span class="pick" id="rosterPickOut" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="section" id="games" aria-labelledby="gamesTitle">
+      <div class="sec-head">
+        <div>
+          <p class="sec-kicker">во что играем</p>
+          <h2 class="sec-title" id="gamesTitle">Шесть игр<br>на один телефон</h2>
+        </div>
+        <p class="sec-note">Все игры работают по кругу: экран видит только тот, у кого телефон. Остальные ждут своей очереди и подслушивают.</p>
+      </div>
+      <div class="games" id="gamesGrid"></div>
+    </section>
+
+    <section class="section" aria-labelledby="howTitle">
+      <div class="sec-head">
+        <div>
+          <p class="sec-kicker">как это работает</p>
+          <h2 class="sec-title" id="howTitle">Три шага<br>до смеха</h2>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step__n">01</div><div class="step__t">Соберите компанию</div><p class="step__d">От двух до восьми человек. Имена можно вписать в карточки выше — игры будут звать по именам.</p></div>
+        <div class="step"><div class="step__n">02</div><div class="step__t">Выберите игру</div><p class="step__d">Подойдёт и на пять минут, и на весь вечер. Правила — на первом экране, их не надо объяснять вслух.</p></div>
+        <div class="step"><div class="step__n">03</div><div class="step__t">Передавайте телефон</div><p class="step__d">Таймеры, роли, случайный выбор и счёт — на нас. Вам остаётся спорить, смеяться и придумывать оправдания.</p></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p class="foot__note">Страница работает без интернета: сохраните её в браузере — и можно играть там, где связь не ловит.</p>
+      <div class="orn"><span></span><a href="https://slidy.ai" target="_blank" rel="noopener">Slidy AI</a><span></span></div>
+      <p class="foot__year">ПАРТИЯ · собери друзей</p>
+    </footer>
+  </main>
+</div>
+
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="stageLabel" hidden>
+  <div class="stage__top">
+    <button class="btn btn--ghost" id="stageBack" type="button">← Все игры</button>
+    <div class="stage__label" id="stageLabel"></div>
+    <button class="iconbtn" id="stageClose" type="button" aria-label="Закрыть игру">✕</button>
+  </div>
+  <div class="stage__body" id="stageBody"></div>
+</div>
+
+<script>
+/* ── данные игр ─────────────────────────────────────── */
+const GAME_CARDS = [
+  {id:'spy', label:'Шпион', ico:'🕵️', color:'#2C3CFF', name:'Шпион',
+   desc:'Все знают место. Один — нет. Вычислите шпиона раньше, чем он поймёт, где вы.',
+   tags:['3–8 игроков','10–15 минут']},
+  {id:'explain', label:'Объясни за 60 секунд', ico:'🗣️', color:'#FFC93C', name:'Объясни за 60 секунд',
+   desc:'Слово на экране, минута на часах, все угадывают. Телефон — у того, кто объясняет.',
+   tags:['2–8 игроков','1 минута']},
+  {id:'tod', label:'Правда или действие', ico:'🎭', color:'#FF4A1C', name:'Правда или действие',
+   desc:'Судьба выбирает игрока, а он решает: честный ответ или весёлое задание.',
+   tags:['2–8 игроков','без конца']},
+  {id:'who', label:'Кто из нас', ico:'👆', color:'#14A97E', name:'Кто из нас',
+   desc:'Вопросы вроде «кто уснёт первым?» — и все тычут пальцем в одного человека.',
+   tags:['3–8 игроков','на разговор']},
+  {id:'or', label:'Или-или', ico:'⚖️', color:'#FF8FB0', name:'Или-или',
+   desc:'Два варианта, один выбор. Голосуйте руками и защищайте свой вариант до последнего.',
+   tags:['2–8 игроков','5 минут']},
+  {id:'three', label:'Три за пять', ico:'⏱️', color:'#B79CFF', name:'Три за пять',
+   desc:'Назови три вещи за пять секунд. Звучит просто, пока не начнёшь говорить.',
+   tags:['2–8 игроков','быстрый раунд']}
+];
+
+const WORDS = [
+  'Лифт','Пляж','Холодильник','Пингвин','Свадьба','Пылесос','Космонавт','Борщ','Гитара','Зонт',
+  'Метро','Цирк','Подушка','Бабушка','Светофор','Динозавр','Мороженое','Библиотека','Часы','Футбол',
+  'Рюкзак','Кактус','Самолёт','Хоккей','Баня','Карнавал','Носки','Огурец','Компас','Пицца',
+  'Вулкан','Врач','Зеркало','Торт','Поезд','Рыбалка','Скейт','Туча','Матрёшка','Шашлык',
+  'Пират','Телефон','Утюг','Клоун','Батут','Пирамида','Дождь','Магнит','Улитка','Фейерверк',
+  'Акула','Фонтан','Барабан','Снеговик','Подъезд','Каникулы','Мост','Троллейбус','Бабочка','Сейф',
+  'Йогурт','Качели','Пельмени','Парк','Молния','Обезьяна','Чайник','Глобус','Стул','Фонарь',
+  'Кофе','Робот','Школа','Тапочки','Лимонад','Скакалка','Тельняшка','Музей','Вертолёт','Тыква',
+  'Фокусник','Плот','Прятки','Сосулька','Бинокль','Огород','Котлета','Парашют','Трамвай','Сова',
+  'Подарок','Кирпич','Веник','Самовар','Кроссворд','Пряник','Ракета','Сыр','Карусель','Флейта',
+  'Пчела','Оазис','Танцы','Хомяк','Арбуз','Ботинок','Вратарь','Гриб','Дневник','Ёлка',
+  'Желе','Занавеска','Игла','Кекс','Лестница','Мёд','Ножницы','Облако','Плита','Ромашка',
+  'Сундук','Термос','Удочка','Фартук','Цепочка','Чемодан','Шарик','Щенок','Эскимо','Юла','Якорь'
+];
+
+const SPY_PLACES = [
+  'Пляж','Аэропорт','Ресторан','Больница','Цирк','Баня','Метро','Свадьба','Кинотеатр','Школа',
+  'Зоопарк','Космический корабль','Библиотека','Бассейн','Стройка','Поезд','Музей','Пижамная вечеринка',
+  'Лифт','Рынок','Стадион','Дача','Офис','Концерт','Квест-комната','Пикник'
+];
+
+const TRUTHS = [
+  'Какой твой самый бесполезный талант?',
+  'Какая твоя самая странная привычка?',
+  'Что ты гуглил(а) последним?',
+  'Кого из присутствующих ты бы взял(а) в разведку и почему?',
+  'Какая песня у тебя сейчас на репите?',
+  'Самый неловкий момент за последний год?',
+  'Что ты ел(а) ночью, когда думал(а), что никто не видит?',
+  'Какое приложение ты открываешь чаще всего?',
+  'На какую смешную сумму ты бы согласился(лась) съесть что-то сомнительное?',
+  'О чём ты мечтаешь, но стесняешься сказать вслух?',
+  'Какой комплимент тебе запомнился больше всего?',
+  'Какая твоя самая бессмысленная покупка?',
+  'Кем ты хотел(а) стать в детстве?',
+  'Какую фразу ты повторяешь чаще всех?',
+  'Что ты делаешь, когда не можешь уснуть?',
+  'Какая песня мгновенно поднимает тебе настроение?',
+  'Какой совет ты бы дал(а) себе пятилетнему(ей)?',
+  'Какая последняя авантюра у тебя была?',
+  'Что ты точно никогда не начнёшь делать в понедельник?',
+  'Кому из компании ты бы первым(ой) позвонил(а) в три часа ночи?',
+  'Какой подарок ты мечтаешь получить, но никогда не попросишь?',
+  'Что смешного ты находишь в своей работе или учёбе?',
+  'Если бы ты мог(ла) провести один день в чужой жизни — чьей?',
+  'Что в твоём телефоне тебя бы удивило сильнее всего?',
+  'Какая твоя самая странная ассоциация со словом «пятница»?',
+  'За что ты был(а) благодарен(на) на этой неделе?'
+];
+
+const DARES = [
+  'Изобрази походку пингвина, пока никто не угадает.',
+  'Скажи комплимент каждому игроку. Не повторяйся.',
+  'Тридцать секунд говори только вопросами.',
+  'Спой припев любой песни.',
+  'Придумай и исполни танец-победу для вашей компании.',
+  'Сделай десять приседаний и заверши их эффектной позой.',
+  'Расскажи анекдот. Если никто не засмеётся — расскажи второй.',
+  'Изобрази любого персонажа мультика, остальные угадывают.',
+  'Сделай «селфи века» и покажи всем.',
+  'Тридцать секунд комментируй происходящее голосом диктора.',
+  'Прокомментируй следующий ход так, будто ты спортивный комментатор на финале.',
+  'Попроси у соседа любое слово и придумай с ним рифму.',
+  'Назови пять предметов в комнате на букву «С» за десять секунд.',
+  'Продемонстрируй свой лучший испуганный взгляд.',
+  'Изобрази, как ты опаздываешь на очень важную встречу.',
+  'Загадай желание вслух, но не говори, к чему оно.',
+  'Придумай новый тост и подними бокал.',
+  'Говори от имени своего любимого животного до конца следующего хода.',
+  'Изобрази гусеницу, ползущую к холодильнику.',
+  'Сделай массаж плеч соседа слева (с его согласия).',
+  'Расскажи историю из жизни за двадцать секунд — в стиле ужасов.',
+  'Придумай по одному хорошему слову про каждого игрока.',
+  'Промычи любимую песню — остальные угадывают.',
+  'Изобрази, что ты только что съел(а) очень кислый лимон.',
+  'Станцуй пятнадцать секунд под музыку, которую включит сосед.',
+  'Три раза быстро повтори: «Карл у Клары украл кораллы».',
+  'Придумай рекламу любой вещи в комнате за пятнадцать секунд.',
+  'Покажи без слов, как ты просыпаешься в понедельник.'
+];
+
+const WHO = [
+  'Кто из нас вероятнее всего уснёт первым, даже если вечеринка только началась?',
+  'Кто из нас забудет зарядить телефон и будет искать зарядку у всех?',
+  'Кто из нас придумает, что приготовить из того, что осталось в холодильнике?',
+  'Кто из нас первым найдёт общий язык с незнакомцем?',
+  'Кто из нас скажет «я уже почти на месте», находясь в другом районе?',
+  'Кто из нас смеётся над своими шутками громче всех?',
+  'Кто из нас купит самую бесполезную вещь на маркетплейсе?',
+  'Кто из нас пересмотрит любимый сериал в третий раз?',
+  'Кто из нас станет миллионером на самой странной идее?',
+  'Кто из нас выиграет в настолку и будет уверять, что «просто повезло»?',
+  'Кто из нас попросит добавки первым?',
+  'Кто из нас запишет сто голосовых и не напишет ни одного сообщения?',
+  'Кто из нас устроит сюрприз без повода?',
+  'Кто из нас уснёт в кино перед самым интересным моментом?',
+  'Кто из нас потеряется в торговом центре?',
+  'Кто из нас споёт в караоке громче всех?',
+  'Кто из нас придумает кодовые имена всей компании?',
+  'Кто из нас пойдёт за хлебом и вернётся через три часа?',
+  'Кто из нас отдаст последнюю конфету, а потом будет жалеть?',
+  'Кто из нас влюбится в кого-то по одному фото?',
+  'Кто из нас приготовит блюдо, которое выглядит подозрительно, но вкусно?',
+  'Кто из нас встанет в шесть утра без будильника и будет этим гордиться?',
+  'Кто из нас скажет «я не обиделся», хотя обиделся очень?',
+  'Кто из нас вызовется капитаном команды?',
+  'Кто из нас принесёт салат, когда все просили лёд?',
+  'Кто из нас лучше всех скажет тост?',
+  'Кто из нас заснёт с телефоном в руке?',
+  'Кто из нас найдёт причину, чтобы остаться дома?',
+  'Кто из нас придумает план на выходные за минуту?'
+];
+
+const OR = [
+  ['Только голосовые сообщения','Только текстом'],
+  ['Вставать в 6:00 каждый день','Ложиться в 21:00 каждый день'],
+  ['Отпуск в горах','Отпуск на море'],
+  ['Уметь летать','Уметь становиться невидимым'],
+  ['Говорить на всех языках','Играть на любом инструменте'],
+  ['Всегда опаздывать','Всегда приходить слишком рано'],
+  ['Мороженое зимой','Суп в жару'],
+  ['Дом у моря','Дом в лесу'],
+  ['Смотреть все серии за один день','Смотреть по серии раз в неделю'],
+  ['Пицца с ананасами','Оливье с ананасами'],
+  ['Постоянно забывать пароли','Никогда не помнить, где остановился в сериале'],
+  ['Проснуться знаменитым','Проснуться в 10 утра каждое утро'],
+  ['Вечеринка до 2:00','Пикник с 8:00'],
+  ['Жить без музыки','Жить без сладкого'],
+  ['Идеально готовить','Идеально парковаться'],
+  ['Всегда выигрывать в настолки','Всегда выигрывать в викторины'],
+  ['Знать, что будет завтра','Иметь возможность всё переиграть'],
+  ['Кот, который будит в 5 утра','Пёс, который жуёт обувь'],
+  ['Ехать в отпуск поездом двое суток','Лететь самолётом с тремя пересадками'],
+  ['Носить только яркое','Носить только чёрное'],
+  ['Уметь останавливать время','Уметь возвращаться в прошлое на минуту'],
+  ['Всегда говорить правду','Никогда не отвечать на неудобные вопросы'],
+  ['Идеальный слух','Идеальная память'],
+  ['Жить в комнате с идеальным порядком','Жить в комнате с идеальным видом из окна']
+];
+
+const THREE = [
+  'Три вида супа','Три марки машин','Три страны Африки','Три породы собак','Три вида мороженого',
+  'Три хита 2000-х','Три способа приготовить яйца','Три предмета, которые есть в ванной','Три напитка без сахара',
+  'Три города-миллионника России','Три вида спорта с мячом','Три инструмента в кухонном ящике','Три известных сыра',
+  'Три песни, которые все орут в караоке','Три сериала, которые смотрели все','Три слова на букву «К»',
+  'Три ингредиента борща','Три вида транспорта','Три праздника','Три фрукта жёлтого цвета',
+  'Три героя мультфильмов','Три вещи, которые всегда теряются','Три вещи, которые берут в поход','Три вида чая',
+  'Три реки России','Три профессии, где нужна форма','Три причины опоздать','Три музыкальных инструмента',
+  'Три блюда из картошки','Три вида обуви','Три супергероя','Три знака зодиака','Три вида хлеба','Три десерта',
+  'Три комнаты в квартире','Три героя «Простоквашино»','Три вида орехов','Три вещи, которые пахнут летом',
+  'Три жанра кино','Три напитка, которые пьют с утра'
+];
+
+(function(){
+'use strict';
+
+/* ── утилиты ────────────────────────────────────────── */
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+function shuffle(a){
+  var b = a.slice(), i, j, t;
+  for(i = b.length - 1; i > 0; i--){ j = Math.floor(Math.random() * (i + 1)); t = b[i]; b[i] = b[j]; b[j] = t; }
+  return b;
+}
+function styleWord(el, word){
+  el.classList.toggle('word--s', word.length >= 10);
+  el.classList.toggle('word--m', word.length >= 7 && word.length < 10);
+}
+function plural(n, forms){
+  var n10 = n % 10, n100 = n % 100;
+  if(n10 === 1 && n100 !== 11) return forms[0];
+  if(n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return forms[1];
+  return forms[2];
+}
+function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function safeSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+
+/* ── игроки ─────────────────────────────────────────── */
+var LS_PLAYERS = 'partiya.players.v1';
+var CHIP_COLORS = ['#FFC93C','#FF9C7A','#FF8FB0','#C9B8FF','#9CC4FF','#7FDCC3','#F3D77A','#FFB3C7'];
+
+function loadPlayers(){
+  var raw = safeGet(LS_PLAYERS);
+  if(!raw) return null;
+  try{
+    var arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : null;
+  }catch(e){ return null; }
+}
+var players = (function(){
+  var saved = loadPlayers();
+  if(saved) return saved.slice(0, 8).map(function(x){ return String(x || '').slice(0, 14); });
+  return ['Игрок 1','Игрок 2','Игрок 3','Игрок 4'];
+})();
+
+function savePlayers(){
+  if(players.length > 8) players = players.slice(0, 8);
+  safeSet(LS_PLAYERS, JSON.stringify(players));
+}
+
+function namesFor(min, max){
+  min = min || 2; max = max || 8;
+  var list = players.map(function(p){ return String(p || '').trim(); }).filter(Boolean);
+  var n = 1;
+  while(list.length < min && list.length < max){
+    var cand = 'Игрок ' + n;
+    if(list.indexOf(cand) === -1) list.push(cand);
+    n++;
+    if(n > 30) break;
+  }
+  return list.slice(0, max);
+}
+
+function fitInput(inp){
+  var len = inp.value.length;
+  inp.style.width = (len ? Math.max(4.5, len + 1.5) : 7) + 'ch';
+}
+
+function updateRosterCount(){
+  var c = $('#rosterCount');
+  if(c) c.textContent = players.length + ' / 8';
+  var add = $('#rosterAdd');
+  if(add) add.disabled = players.length >= 8;
+}
+
+function renderRoster(){
+  var box = $('#rosterChips');
+  if(!box) return;
+  box.innerHTML = '';
+  players.forEach(function(name, i){
+    var el = document.createElement('label');
+    el.className = 'chip';
+    el.style.setProperty('--c', CHIP_COLORS[i % CHIP_COLORS.length]);
+    el.innerHTML = '<input type="text" maxlength="14" value="" placeholder="Игрок ' + (i + 1) + '" aria-label="Имя игрока ' + (i + 1) + '">' +
+                   '<button type="button" class="chip__x" aria-label="Убрать игрока ' + (i + 1) + '">✕</button>';
+    var input = el.querySelector('input');
+    input.value = name;
+    fitInput(input);
+    input.addEventListener('input', function(){
+      players[i] = input.value;
+      fitInput(input);
+      savePlayers();
+    });
+    input.addEventListener('blur', function(){
+      if(!input.value.trim()){ input.value = ''; players[i] = ''; fitInput(input); savePlayers(); }
+    });
+    el.querySelector('.chip__x').addEventListener('click', function(){
+      players.splice(i, 1);
+      savePlayers();
+      renderRoster();
+    });
+    box.appendChild(el);
+  });
+  if(players.length < 8){
+    var addChip = document.createElement('button');
+    addChip.type = 'button';
+    addChip.className = 'chip chip--add';
+    addChip.textContent = '＋ Добавить';
+    addChip.addEventListener('click', function(){
+      if(players.length >= 8) return;
+      players.push('');
+      savePlayers();
+      renderRoster();
+      var inputs = $$('#rosterChips input');
+      if(inputs.length) inputs[inputs.length - 1].focus();
+    });
+    box.appendChild(addChip);
+  }
+  updateRosterCount();
+}
+
+function rollPick(el){
+  if(!el) return;
+  var names = namesFor(2);
+  el.classList.remove('is-on');
+  void el.offsetWidth;
+  el.classList.add('is-on', 'is-rolling');
+  var count = 0, total = 15;
+  var id = setInterval(function(){
+    el.textContent = 'Крутим… ' + pick(names);
+    count++;
+    if(count >= total){
+      clearInterval(id);
+      el.classList.remove('is-rolling');
+      el.textContent = 'Первым начинает: ' + pick(names);
+      el.classList.remove('is-on');
+      void el.offsetWidth;
+      el.classList.add('is-on');
+    }
+  }, 80);
+}
+
+/* ── карточки игр на главной ────────────────────────── */
+function renderGameCards(){
+  var grid = $('#gamesGrid');
+  if(!grid) return;
+  GAME_CARDS.forEach(function(g, i){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'game';
+    btn.setAttribute('data-game', g.id);
+    btn.style.setProperty('--c', g.color);
+    btn.innerHTML =
+      '<span class="game__top">' +
+        '<span class="game__num">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="game__ico" aria-hidden="true">' + g.ico + '</span>' +
+      '</span>' +
+      '<span class="game__name">' + esc(g.name) + '</span>' +
+      '<span class="game__desc">' + esc(g.desc) + '</span>' +
+      '<span class="game__meta">' + g.tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</span>' +
+      '<span class="game__go" aria-hidden="true">→</span>';
+    btn.setAttribute('aria-label', g.name + '. ' + g.desc + ' Открыть игру.');
+    btn.addEventListener('click', function(){ lastTrigger = btn; openGame(g.id); });
+    grid.appendChild(btn);
+  });
+}
+
+/* ── сцена ──────────────────────────────────────────── */
+var stage = $('#stage');
+var stageBody = $('#stageBody');
+var stageLabel = $('#stageLabel');
+var lastTrigger = null;
+var timers = [];
+var currentGame = null;
+
+function resetTimers(){
+  timers.forEach(function(id){ clearInterval(id); clearTimeout(id); });
+  timers = [];
+}
+function every(fn, ms){ var id = setInterval(fn, ms); timers.push(id); return id; }
+function later(fn, ms){ var id = setTimeout(fn, ms); timers.push(id); return id; }
+function screen(html){
+  resetTimers();
+  stageBody.innerHTML = '<div class="stage__in">' + html + '</div>';
+  stage.scrollTop = 0;
+}
+
+function openGame(id){
+  var def = gameDefs[id];
+  if(!def) return;
+  resetTimers();
+  currentGame = def;
+  stage.hidden = false;
+  stage.classList.add('is-open');
+  document.body.classList.add('locked');
+  stageLabel.textContent = def.label;
+  def.open();
+  stage.scrollTop = 0;
+  var back = $('#stageBack');
+  if(back) back.focus({ preventScroll: true });
+}
+
+function closeGame(){
+  resetTimers();
+  stage.classList.remove('is-open');
+  stage.hidden = true;
+  stageBody.innerHTML = '';
+  document.body.classList.remove('locked');
+  currentGame = null;
+  if(lastTrigger && lastTrigger.focus) lastTrigger.focus({ preventScroll: true });
+}
+
+/* ── игра 1: Шпион ──────────────────────────────────── */
+var spy = {
+  open: function(){ this.newRound(); },
+  newRound: function(){
+    this.list = namesFor(3, 8);
+    this.spyIdx = Math.floor(Math.random() * this.list.length);
+    this.place = pick(SPY_PLACES);
+    this.i = 0;
+    this.intro();
+  },
+  intro: function(){
+    screen(
+      '<div class="gcard gcard--blue">' +
+        '<p class="kicker">3–8 игроков · 10–15 минут</p>' +
+        '<h2 class="bigtitle">Шпион</h2>' +
+        '<p class="rules">Вы все вместе прибыли в одно место — но один из вас не знает, куда именно. Это шпион.<br><br>' +
+        '<b>Мирные</b> по очереди задают вопросы и вычисляют шпиона. <b>Шпион</b> делает вид, что всё знает, слушает ответы и пытается угадать место.</p>' +
+        '<div class="row" style="justify-content:flex-start"><button class="btn btn--xl" id="spyDeal" type="button">Раздать роли →</button></div>' +
+      '</div>'
+    );
+    $('#spyDeal').onclick = function(){ spy.deal(); };
+  },
+  deal: function(){
+    var name = this.list[this.i];
+    screen(
+      '<div class="gcard">' +
+        '<p class="kicker">Передайте телефон</p>' +
+        '<p class="step-label">Теперь смотрит</p>' +
+        '<h2 class="who who--xl">' + esc(name) + '</h2>' +
+        '<p class="hint">Остальные — отвернитесь. Подсматривать нельзя.</p>' +
+        '<div class="row" style="margin-top:26px;justify-content:flex-start">' +
+          '<button class="btn btn--xl btn--blue" id="spyPeek" type="button">' + esc(name) + ', показать роль</button>' +
+        '</div>' +
+      '</div>'
+    );
+    $('#spyPeek').onclick = function(){ spy.peek(); };
+  },
+  peek: function(){
+    var name = this.list[this.i];
+    var isSpy = this.i === this.spyIdx;
+    var last = this.i === this.list.length - 1;
+    var hideLabel = last ? 'Скрыть и обсудить' : 'Запомнил(а) · скрыть';
+    var html = isSpy
+      ? '<div class="peek peek--spy">' +
+          '<div class="peek__emoji">🕵️</div>' +
+          '<p class="kicker" style="margin-bottom:10px">твоя роль</p>' +
+          '<h3 class="peek__role">Ты — шпион</h3>' +
+          '<p class="peek__note">Место тебе неизвестно. Слушай вопросы, отвечай уверенно и попробуй понять, где вы. Потом обвини кого-нибудь.</p>' +
+          '<div class="row" style="margin-top:26px"><button class="btn btn--dark" id="spyHide" type="button">' + hideLabel + '</button></div>' +
+        '</div>'
+      : '<div class="peek peek--place">' +
+          '<div class="peek__emoji">📍</div>' +
+          '<p class="kicker" style="margin-bottom:10px">вы находитесь здесь</p>' +
+          '<h3 class="peek__place">' + esc(this.place) + '</h3>' +
+          '<p class="peek__note">Ты не шпион. Говори о месте обтекаемо, чтобы шпион не догадался, но свои поняли.</p>' +
+          '<div class="row" style="margin-top:26px"><button class="btn btn--dark" id="spyHide" type="button">' + hideLabel + '</button></div>' +
+        '</div>';
+    screen(html);
+    $('#spyHide').onclick = function(){
+      if(spy.i < spy.list.length - 1){ spy.i++; spy.deal(); } else { spy.discuss(); }
+    };
+  },
+  discuss: function(){
+    var left = 180;
+    screen(
+      '<div class="gcard center">' +
+        '<p class="kicker">обсуждение</p>' +
+        '<div class="clock" id="spyClock">03:00</div>' +
+        '<div class="bar"><i id="spyBar"></i></div>' +
+        '<p class="rules" style="margin:6px auto 22px;max-width:46ch">По кругу задавайте вопросы: «Что ты здесь делаешь?», «Как ты сюда попал(а)?», «Что тебе тут нравится?». Шпион может признаться в любой момент — если угадал место.</p>' +
+        '<div class="row"><button class="btn btn--xl btn--red" id="spyReveal" type="button">Раскрыть шпиона</button></div>' +
+        '<div class="row" style="margin-top:16px"><button class="btn btn--ghost" id="spyRestart" type="button">Новая партия</button></div>' +
+      '</div>'
+    );
+    var clock = $('#spyClock'), bar = $('#spyBar');
+    function paint(){
+      var s = Math.max(left, 0);
+      clock.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      bar.style.width = (s / 180 * 100) + '%';
+    }
+    paint();
+    every(function(){
+      left--;
+      paint();
+      if(left <= 0){ clock.classList.add('is-low'); }
+    }, 1000);
+    $('#spyReveal').onclick = function(){ spy.result(); };
+    $('#spyRestart').onclick = function(){ spy.newRound(); };
+  },
+  result: function(){
+    resetTimers();
+    var spyName = this.list[this.spyIdx];
+    screen(
+      '<div class="gcard gcard--yellow center">' +
+        '<p class="kicker">шпион раскрыт</p>' +
+        '<p class="step-label">Шпион — это</p>' +
+        '<h2 class="who who--xl">' + esc(spyName) + '</h2>' +
+        '<p class="rules" style="margin:20px auto 0;text-align:center">А место было: <b>' + esc(this.place) + '</b></p>' +
+        '<div class="row" style="margin-top:30px">' +
+          '<button class="btn btn--xl btn--dark" id="spyAgain" type="button">Ещё партию</button>' +
+          '<button class="btn btn--ghost" id="spyExit" type="button">Другая игра</button>' +
+        '</div>' +
+      '</div>'
+    );
+    $('#spyAgain').onclick = function(){ spy.newRound(); };
+    $('#spyExit').onclick = closeGame;
+  }
+};
+
+/* ── игра 2: Объясни за 60 секунд ───────────────────── */
+var explain = {
+  open: function(){
+    this.best = parseInt(safeGet('partiya.best60'), 10) || 0;
+    this.intro();
+  },
+  intro: function(){
+    screen(
+      '<div class="gcard gcard--yellow">' +
+        '<p class="kicker">2–8 игроков · 1 минута на раунд</p>' +
+        '<h2 class="bigtitle">Объясни<br>за 60 секунд</h2>' +
+        '<p class="rules">Один игрок объясняет слова, все остальные угадывают. Слово видно только тому, у кого телефон. <b>Нельзя</b> называть однокоренные слова, показывать жестами и произносить слово по буквам.</p>' +
+        '<div class="row" style="justify-content:flex-start"><button class="btn btn--xl btn--dark" id="exStart" type="button">Старт · 60 секунд</button></div>' +
+      '</div>'
+    );
+    $('#exStart').onclick = function(){ explain.start(); };
+  },
+  start: function(){
+    this.deck = shuffle(WORDS);
+    this.ptr = 0;
+    this.word = '';
+    this.guessed = [];
+    this.left = 60;
+    this.advance();
+    this.play();
+  },
+  nextWord: function(){
+    if(this.ptr >= this.deck.length){ this.deck = shuffle(WORDS); this.ptr = 0; }
+    var w = this.deck[this.ptr++];
+    if(w === this.word && this.deck.length > 1){
+      if(this.ptr >= this.deck.length){ this.deck = shuffle(WORDS); this.ptr = 0; }
+      w = this.deck[this.ptr++];
+    }
+    return w;
+  },
+  advance: function(){ this.word = this.nextWord(); },
+  play: function(){
+    screen(
+      '<div class="gcard center">' +
+        '<p class="kicker">объясняй · не показывай экран</p>' +
+        '<div class="word" id="exWord">' + esc(this.word) + '</div>' +
+        '<div class="bar"><i id="exBar"></i></div>' +
+        '<div class="clock" id="exClock" style="font-size:clamp(34px,6.6vw,54px)">1:00</div>' +
+        '<div class="row" style="margin-top:18px">' +
+          '<button class="btn btn--xl btn--green" id="exOk" type="button">Угадали +1</button>' +
+          '<button class="btn btn--xl" id="exSkip" type="button">Пропустить</button>' +
+        '</div>' +
+        '<p class="hint">Слово угадали — жми «Угадали». Не идёт — жми «Пропустить».</p>' +
+      '</div>'
+    );
+    var bar = $('#exBar'), clock = $('#exClock'), wordEl = $('#exWord');
+    var self = this;
+    styleWord(wordEl, this.word);
+    function paint(){
+      var s = Math.max(self.left, 0);
+      clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      bar.style.width = (s / 60 * 100) + '%';
+      if(s <= 10) clock.classList.add('is-low');
+    }
+    paint();
+    every(function(){
+      self.left--;
+      paint();
+      if(self.left <= 0){ self.finish(); }
+    }, 1000);
+    function showWord(){
+      wordEl.textContent = self.word;
+      styleWord(wordEl, self.word);
+      wordEl.classList.remove('word');
+      void wordEl.offsetWidth;
+      wordEl.classList.add('word');
+    }
+    $('#exOk').onclick = function(){
+      if(self.left <= 0) return;
+      self.guessed.push(self.word);
+      self.advance();
+      showWord();
+    };
+    $('#exSkip').onclick = function(){
+      if(self.left <= 0) return;
+      self.advance();
+      showWord();
+    };
+  },
+  finish: function(){
+    this.left = 0;
+    resetTimers();
+    var n = this.guessed.length;
+    var isBest = n > this.best;
+    if(isBest){ this.best = n; safeSet('partiya.best60', String(n)); }
+    screen(
+      '<div class="gcard center ' + (n >= 10 ? 'gcard--green' : '') + '">' +
+        '<p class="kicker">время!</p>' +
+        '<div class="who who--xl">' + n + '</div>' +
+        '<p class="rules" style="margin:14px auto 0;text-align:center">' + plural(n, ['слово угадано', 'слова угадано', 'слов угадано']) + ' за минуту' +
+          (isBest && n > 0 ? ' — новый рекорд вечера!' : '') + '</p>' +
+        (this.guessed.length ? '<div class="words-list">' + this.guessed.map(function(w){ return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' : '') +
+        '<p class="hint">Рекорд за вечер: ' + this.best + '</p>' +
+        '<div class="row" style="margin-top:26px">' +
+          '<button class="btn btn--xl btn--dark" id="exAgain" type="button">Ещё раунд</button>' +
+          '<button class="btn btn--ghost" id="exExit" type="button">Другая игра</button>' +
+        '</div>' +
+      '</div>'
+    );
+    $('#exAgain').onclick = function(){ explain.start(); };
+    $('#exExit').onclick = closeGame;
+  }
+};
+
+/* ── игра 3: Правда или действие ────────────────────── */
+var tod = {
+  open: function(){
+    this.truths = shuffle(TRUTHS);
+    this.tares = null;
+    this.dares = shuffle(DARES);
+    this.tPtr = 0;
+    this.dPtr = 0;
+    this.last = null;
+    this.current = '';
+    this.pickScreen();
+  },
+  pickScreen: function(){
+    screen(
+      '<div class="gcard center">' +
+        '<p class="kicker">правда или действие</p>' +
+        '<div class="who who--xl" id="todWho">?</div>' +
+        '<p class="rules" style="margin:14px auto 0;text-align:center">Телефон выбирает игрока, а игрок — что ему больше по душе: честный ответ или весёлое задание.</p>' +
+        '<div class="row" style="margin-top:24px"><button class="btn btn--xl btn--dark" id="todSpin" type="button">Крутить игрока 🎲</button></div>' +
+        '<div class="choices" id="todChoices" hidden>' +
+          '<button class="choice choice--truth" type="button" data-kind="truth">Правда</button>' +
+          '<button class="choice choice--dare" type="button" data-kind="dare">Действие</button>' +
+        '</div>' +
+      '</div>'
+    );
+    var whoEl = $('#todWho');
+    var spinBtn = $('#todSpin');
+    var choices = $('#todChoices');
+    $$('#todChoices .choice').forEach(function(b){
+      b.onclick = function(){ tod.card(b.getAttribute('data-kind')); };
+    });
+    spinBtn.onclick = function(){
+      var list = namesFor(2);
+      spinBtn.disabled = true;
+      choices.hidden = true;
+      choices.classList.remove('reveal');
+      whoEl.textContent = '…';
+      var count = 0, total = 16;
+      var id = every(function(){
+        var n = pick(list);
+        if(list.length > 1 && n === tod.last){ n = list[(list.indexOf(n) + 1) % list.length]; }
+        whoEl.textContent = n;
+        count++;
+        if(count >= total){
+          clearInterval(id);
+          var final = pick(list);
+          if(list.length > 1 && final === tod.last){ final = list[(list.indexOf(final) + 1) % list.length]; }
+          tod.last = final;
+          tod.current = final;
+          whoEl.textContent = final;
+          whoEl.classList.remove('burst');
+          void whoEl.offsetWidth;
+          whoEl.classList.add('burst');
+          spinBtn.hidden = true;
+          choices.hidden = false;
+          choices.classList.add('reveal');
+        }
+      }, 70);
+    };
+  },
+  card: function(kind){
+    var text, bg;
+    if(kind === 'truth'){
+      if(this.tPtr >= this.truths.length){ this.truths = shuffle(TRUTHS); this.tPtr = 0; }
+      text = this.truths[this.tPtr++];
+      bg = 'gcard--yellow';
+    } else {
+      if(this.dPtr >= this.dares.length){ this.dares = shuffle(DARES); this.dPtr = 0; }
+      text = this.dares[this.dPtr++];
+      bg = 'gcard--red';
+    }
+    screen(
+      '<div class="gcard center ' + bg + '">' +
+        '<p class="kicker">' + (kind === 'truth' ? 'правда' : 'действие') + ' · ' + esc(this.current) + '</p>' +
+        '<p class="task">' + esc(text) + '</p>' +
+        '<div class="row" style="margin-top:26px"><button class="btn btn--xl btn--dark" id="todNext" type="button">Дальше →</button></div>' +
+      '</div>'
+    );
+    $('#todNext').onclick = function(){ tod.pickScreen(); };
+  }
+};
+
+/* ── игра 4: Кто из нас ─────────────────────────────── */
+var whoGame = {
+  open: function(){
+    this.deck = shuffle(WHO);
+    this.i = 0;
+    this.show();
+  },
+  show: function(){
+    if(this.i >= this.deck.length){ this.deck = shuffle(WHO); this.i = 0; }
+    var q = this.deck[this.i++];
+    screen(
+      '<div class="gcard deck gcard--green">' +
+        '<p class="deck__tag">кто из нас</p>' +
+        '<p class="deck__q">' + esc(q) + '</p>' +
+        '<p class="hint center" style="margin-top:20px">Покажите пальцем на одного. Считать голоса не обязательно — но обсудить стоит.</p>' +
+        '<div class="row" style="margin-top:24px"><button class="btn btn--xl btn--dark" id="whoNext" type="button">Ещё вопрос →</button></div>' +
+      '</div>'
+    );
+    $('#whoNext').onclick = function(){ whoGame.show(); };
+  }
+};
+
+/* ── игра 5: Или-или ────────────────────────────────── */
+var orGame = {
+  open: function(){
+    this.deck = shuffle(OR);
+    this.i = 0;
+    this.show();
+  },
+  show: function(){
+    if(this.i >= this.deck.length){ this.deck = shuffle(OR); this.i = 0; }
+    var pair = this.deck[this.i++];
+    screen(
+      '<div class="gcard gcard--flat">' +
+        '<p class="deck__tag">или-или</p>' +
+        '<div class="versus">' +
+          '<div class="opt opt--a">' + esc(pair[0]) + '</div>' +
+          '<div class="vs">или</div>' +
+          '<div class="opt opt--b">' + esc(pair[1]) + '</div>' +
+        '</div>' +
+        '<p class="hint center" style="margin-top:18px">Без долгих раздумий: показываем руками, кто что выбрал. Потом можно поспорить.</p>' +
+        '<div class="row" style="margin-top:22px"><button class="btn btn--xl btn--dark" id="orNext" type="button">Другой выбор →</button></div>' +
+      '</div>'
+    );
+    $('#orNext').onclick = function(){ orGame.show(); };
+  }
+};
+
+/* ── игра 6: Три за пять ────────────────────────────── */
+var threeGame = {
+  open: function(){
+    this.deck = shuffle(THREE);
+    this.i = 0;
+    this.ok = 0;
+    this.total = 0;
+    this.category();
+  },
+  category: function(){
+    if(this.i >= this.deck.length){ this.deck = shuffle(THREE); this.i = 0; }
+    this.cat = this.deck[this.i++];
+    screen(
+      '<div class="gcard gcard--pink center">' +
+        '<p class="kicker">три за пять · ' + this.ok + ' из ' + this.total + '</p>' +
+        '<p class="step-label">Назови за пять секунд</p>' +
+        '<p class="deck__q" style="margin-top:10px">' + esc(this.cat) + '</p>' +
+        '<p class="rules" style="margin:16px auto 24px;text-align:center">Пять секунд, три ответа. Один игрок отвечает, остальные судят строго.</p>' +
+        '<div class="row"><button class="btn btn--xl btn--dark" id="threeGo" type="button">Готов(а) · поехали</button></div>' +
+      '</div>'
+    );
+    $('#threeGo').onclick = function(){ threeGame.go(); };
+  },
+  go: function(){
+    var left = 5;
+    screen(
+      '<div class="gcard gcard--yellow center">' +
+        '<p class="kicker">' + esc(this.cat) + '</p>' +
+        '<div class="count" id="threeCount">5</div>' +
+        '<div class="bar"><i id="threeBar" style="transition:width .1s linear"></i></div>' +
+        '<div class="row" style="margin-top:18px"><button class="btn btn--xl btn--green" id="threeOk" type="button">Успел(а)!</button></div>' +
+        '<p class="hint">Три ответа — и успеть до нуля.</p>' +
+      '</div>'
+    );
+    var num = $('#threeCount'), bar = $('#threeBar');
+    function paint(){
+      num.textContent = String(Math.max(Math.ceil(left), 0));
+      bar.style.width = (Math.max(left, 0) / 5 * 100) + '%';
+      if(left <= 2) num.classList.add('is-low');
+    }
+    paint();
+    every(function(){
+      left -= 0.1;
+      if(left <= 0){ threeGame.finish(false); return; }
+      paint();
+    }, 100);
+    $('#threeOk').onclick = function(){ threeGame.finish(true); };
+  },
+  finish: function(ok){
+    resetTimers();
+    this.total++;
+    if(ok) this.ok++;
+    screen(
+      '<div class="gcard center ' + (ok ? 'gcard--green' : 'gcard--dark') + '">' +
+        '<p class="kicker">' + (ok ? 'успели!' : 'время вышло') + '</p>' +
+        '<div class="who who--xl">' + (ok ? 'Есть! 🔥' : '⏰') + '</div>' +
+        '<p class="rules" style="margin:14px auto 0;text-align:center">' + (ok ? 'Три ответа до нуля — красиво.' : 'Пять секунд — это очень мало. Или очень много, если знать, что говорить.') + '</p>' +
+        '<p class="hint center">Счёт: ' + this.ok + ' из ' + this.total + '</p>' +
+        '<div class="row" style="margin-top:24px"><button class="btn btn--xl btn--dark" id="threeNext" type="button">Следующая категория →</button></div>' +
+      '</div>'
+    );
+    $('#threeNext').onclick = function(){ threeGame.category(); };
+  }
+};
+
+var gameDefs = {
+  spy: { label: 'Шпион', open: function(){ spy.open(); } },
+  explain: { label: 'Объясни за 60 секунд', open: function(){ explain.open(); } },
+  tod: { label: 'Правда или действие', open: function(){ tod.open(); } },
+  who: { label: 'Кто из нас', open: function(){ whoGame.open(); } },
+  or: { label: 'Или-или', open: function(){ orGame.open(); } },
+  three: { label: 'Три за пять', open: function(){ threeGame.open(); } }
+};
+
+/* ── запуск ─────────────────────────────────────────── */
+renderRoster();
+renderGameCards();
+
+$('#rosterPick').addEventListener('click', function(){ rollPick($('#rosterPickOut')); });
+$('#heroPick').addEventListener('click', function(){
+  var roster = document.querySelector('.roster');
+  if(roster) roster.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(function(){ rollPick($('#rosterPickOut')); }, 380);
+});
+
+$('#stageBack').addEventListener('click', closeGame);
+$('#stageClose').addEventListener('click', closeGame);
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && stage.classList.contains('is-open')) closeGame();
+});
+
+// не даём прокручивать страницу под открытой игрой
+stage.addEventListener('touchmove', function(e){ e.stopPropagation(); }, { passive: true });
+
+})();
+</script>
+</body>
+</html>
